@@ -1,0 +1,55 @@
+apiVersion: rabbitMQ.com/v1beta1
+kind: RabbitmqCluster
+metadata:
+  name: rabbitMQ-server-svc
+  namespace: rabbitMQ-system
+spec:
+  replicas: 1
+  override:
+    service:
+      spec:
+        type: LoadBalancer
+        ports:
+          - name: additional-port # adds an additional port on the service
+            protocol: TCP
+            port: 443
+            targetPort: 8883
+    statefulSet:
+      spec:
+        template:
+          spec:
+            securityContext:
+              fsGroup: 0
+              runAsUser: 999
+              supplementalGroups: [0]
+            containers:
+              - name: rabbitMQ
+                ports:
+                  - containerPort: 443 # opens an additional port on the rabbitMQ server container
+                    name: additional-port
+                    protocol: TCP
+  tls:
+    secretName: rabbitMQ-tls
+  image: rabbitMQ:3.12-management
+  resources:
+    requests:
+      cpu: 400m
+      memory: 256Mi
+    limits:
+      cpu: 400m
+      memory: 256Mi
+  rabbitMQ:
+    additionalPlugins:
+      - rabbitMQ_mqtt
+    additionalConfig: |
+      vm_memory_high_watermark.relative = 0.9
+      auth_backends.1 = http
+      auth_http.http_method   = post
+      auth_http.user_path     = http://my-api-svc:6666/mqtt/user
+      auth_http.vhost_path    = http:/my-api-svc:6666/mqtt/vhost
+      auth_http.resource_path = http://my-api-svc:6666/mqtt/resource
+      auth_http.topic_path    = http://my-api-svc:6666/mqtt/topic
+      log.console.level = error
+  persistence:
+    storageClassName: alicloud-disk-essd
+    storage: 20Gi

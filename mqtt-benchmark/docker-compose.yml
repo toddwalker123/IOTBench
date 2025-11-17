@@ -1,0 +1,9 @@
+version: "3.8"
+services:
+  mqtt-workbench: # A Open Source tool for loading testing
+    container_name: mqttbench # Container name
+    build:
+      context: .
+      dockerfile: Dockerfile # Location of our Dockerfile
+      #    entrypoint:  mqtt-benchmark --broker tcp://mqtt-tls-testing.willland-imaging.cn:1883 --count 1800 --clients 75000 --qos 0 --topic t -message-interval 1 --payload "hello"
+    tty: true

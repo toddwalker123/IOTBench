@@ -1,0 +1,21 @@
+version: "3.8"
+services:
+  mqtt-workbench: # A Open Source tool for loading testing
+    image: emqx/emqtt-bench:0.4.11
+    container_name: mqttbench # Container name
+    command:
+      - "conn"
+      - "--count=75000"
+      - "--prefix=pod_{{podindex}}" # client ID: 'pod_$podindex_bench_conn_%i'
+      - "--interval=20" # in milliseconds
+      - "--keepalive=9000" # in seconds
+      - "--num-retry-connect=5"
+      - "--version=4"
+      - "--host=139.196.148.71"
+      - "--username=guest"
+      - "--password=guest"
+#    build:
+#      context: .
+#      dockerfile: Dockerfile # Location of our Dockerfile
+#    entrypoint:  mqtt-benchmark --broker tcp://mqtt-tls-testing.willland-imaging.cn:1883 --count 1800 --clients 75000 --qos 0 --topic t -message-interval 1 --payload "hello"
+    tty: true

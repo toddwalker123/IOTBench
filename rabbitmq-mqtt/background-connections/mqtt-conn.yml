@@ -1,0 +1,40 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mqtt-conn-$podindex
+  labels:
+    mqtt: bench
+spec:
+  backoffLimit: 1
+  completions: 1
+  template:
+#    metadata:
+#      annotations:
+#        k8s.aliyun.com/eci-with-eip: "true"   #自动创建并绑定EIP。
+#        k8s.aliyun.com/eip-bandwidth: "10"   #设置EIP带宽。
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: bench
+        image: 'registry.cn-shanghai.aliyuncs.com/willland_test/emqtt-bench:0.4.11'
+        args:
+         - "conn"
+         - "--count=1500"
+         - "--prefix=pod_$podindex" # client ID: 'pod_$podindex_bench_conn_%i'
+         - "--interval=20" # in milliseconds
+         - "--keepalive=9000" # in seconds
+         - "--num-retry-connect=5"
+         - "--version=3"
+         - "--host=mqtt-tls-testing.willland-imaging.cn"
+         - "--port=443"
+         - "--ssl=true"
+         - "--username=guest"
+         - "--password=guest"
+        resources:
+          requests:
+            memory: 0.25Gi
+            cpu: 250m
+          limits:
+            memory: 1.0Gi
+            cpu: 250m
